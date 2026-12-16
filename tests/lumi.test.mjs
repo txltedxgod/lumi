@@ -126,7 +126,7 @@ test('Lumi seeds defaults, escapes HTML, sanitizes colors, and persists state', 
   vm.runInNewContext(appCode, sandbox);
 
   const initialHtml = elements.get('viewRoot').innerHTML;
-  assert.match(initialHtml, /Пить воду/);
+  assert.match(initialHtml, /Drink water/);
 
   // Adding blank name fails validation cleanly
   elements.get('hName').value = '   ';
@@ -166,5 +166,21 @@ test('Lumi sanitizes invalid CSS color strings loaded from corrupted localStorag
 
   const rendered = elements.get('viewRoot').innerHTML;
   assert.ok(!rendered.includes('background:url(x)'), 'unsafe color injection leaked into style');
-  assert.ok(rendered.includes('--hc:#7c5cff'), 'invalid color should fall back to default accent');
+  assert.ok(rendered.includes('--hc:#3f3f46'), 'invalid color should fall back to default accent');
+});
+
+test('Lumi persists en/uk locales and falls back to en for unsupported locales', () => {
+  const { sandbox, store, docAttrs, elements } = createHarness();
+  store.set('lumi.locale', 'ru');
+  vm.runInNewContext(appCode, sandbox);
+
+  assert.equal(sandbox.Lumi.getLocale(), 'en');
+  assert.equal(docAttrs.get('lang'), 'en');
+  assert.equal(store.get('lumi.locale'), 'en');
+
+  sandbox.Lumi.setLocale('uk');
+  assert.equal(sandbox.Lumi.getLocale(), 'uk');
+  assert.equal(docAttrs.get('lang'), 'uk');
+  assert.equal(store.get('lumi.locale'), 'uk');
+  assert.ok(elements.get('navDashboard').textContent === 'Огляд');
 });

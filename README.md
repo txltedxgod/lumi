@@ -1,73 +1,33 @@
-# 🎨 Lumi — Habit & Goals Dashboard
+# Lumi — Habit & Goals Dashboard
 
-> Красивый, отзывчивый веб-дашборд для трекинга привычек. Фокус на UI/UX: анимации, микро-взаимодействия, тёмная/светлая темы. Без зависимостей — чистый HTML/CSS/JS.
+[English](README.md) · [Українська](README.uk.md)
 
-**🔗 Live demo:** (https://txltedxgod.github.io/lumi/)_
----
+A zero-dependency habit and goal tracker built with plain HTML, CSS, and ES6 JavaScript. It stores all state locally in `localStorage`, supports English (`en`) and Ukrainian (`uk`), and ships with light and dark themes.
 
-## 📸 Скриншоты
-
-| Дашборд — тёмная тема | Дашборд — светлая тема |
+| Light theme | Dark theme |
 | --- | --- |
-| ![Дашборд тёмная](dashboard-dark.png) | ![Дашборд светлая](dashboard-light.png) |
+| ![Lumi light theme](dashboard-light.png) | ![Lumi dark theme](dashboard-dark.png) |
 
-| Новая привычка | Настройки |
-| --- | --- |
-| ![Новая привычка](new-habit.png) | ![Настройки](settings.png) |
+## Quick start
 
----
-
-## ✨ Возможности
-
-- 📊 **Дашборд** — карточки привычек с круговыми прогресс-индикаторами и сводкой дня
-- 🔥 **Streaks** — серии дней подряд с анимацией
-- 🟪 **Heatmap активности** — как контрибьюшены на GitHub
-- 📈 **Статистика** — рейтинг привычек, проценты выполнения, графики по неделям
-- 🌗 **Тёмная и светлая темы** с плавным переходом
-- ➕ **CRUD привычек** — добавление, редактирование, удаление с выбором иконки и цвета
-- 🎉 **Конфетти** при выполнении всех привычек за день
-- ✅ **Микро-взаимодействия** — анимация отметок, hover-эффекты, toast-уведомления
-- 📱 **Полная адаптивность** (mobile-first, нижняя навигация на мобильных)
-- 💾 **Хранение в localStorage** — данные не уходят на сервер
-- ⬇️ **Экспорт данных** в JSON
-
-## 🛠 Стек
-
-| Слой | Технология |
-| --- | --- |
-| Разметка | HTML5 (семантическая) |
-| Стили | CSS-переменные, Grid/Flexbox, `color-mix()`, keyframe-анимации |
-| Логика | Vanilla JavaScript (ES6+), без фреймворков и сборки |
-| Хранение | localStorage |
-| Графика | Инлайновый SVG (прогресс-кольца), Canvas (конфетти) |
-
-> Проект намеренно сделан без зависимостей, чтобы открываться двойным кликом и мгновенно деплоиться. Архитектура легко переносится на **Next.js + Tailwind + Framer Motion** как следующий шаг.
-
-## 🚀 Запуск
+Open `index.html` directly in a browser, or serve the directory locally:
 
 ```bash
-# Просто открой index.html в браузере
-open index.html
-
-# или подними локальный сервер
 python3 -m http.server 8000
-# затем открой http://localhost:8000
-```
-## 📂 Структура
-
-```
-lumi/
-├── index.html   # разметка + дизайн-система (CSS)
-├── app.js       # состояние, рендеринг, взаимодействия
-└── README.md
+# open http://localhost:8000
 ```
 
-## 🧭 Дальнейшее развитие
+## Features
 
-- [ ] Перенос на Next.js + TypeScript + Tailwind
-- [ ] Напоминания и уведомления
-- [ ] Синхронизация через Supabase
-- [ ] PWA + офлайн-режим
+- Daily habit cards with SVG completion rings and streak counters
+- 18-week activity heatmap
+- Habit detail view with 8-week completion bars
+- Bilingual interface (`en` / `uk`) persisted in `localStorage`
+- Light and dark themes persisted in `localStorage`
+- JSON export and demo data reset in Settings
 
----
+## Tests
 
+```bash
+node --test tests/lumi.test.mjs
+```
