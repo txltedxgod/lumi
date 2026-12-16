@@ -56,6 +56,7 @@ function createHarness() {
   for (const id of [
     'viewRoot', 'greet', 'subgreet', 'themeBtn', 'addBtn', 'overlay',
     'modal', 'toast', 'toastMsg', 'confetti', 'hName', 'nameErr',
+    'splash', 'splashWord', 'navDashboard', 'navStats', 'navSettings', 'langBtn',
   ]) {
     elements.set(id, makeEl(id));
   }
@@ -69,6 +70,7 @@ function createHarness() {
   const sandbox = {
     window: {},
     document: {
+      title: '',
       documentElement,
       getElementById(id) {
         if (!elements.has(id)) elements.set(id, makeEl(id));
@@ -76,6 +78,7 @@ function createHarness() {
       },
       querySelectorAll: () => [],
       addEventListener() {},
+      removeEventListener() {},
       createElement: tag => makeEl(tag),
     },
     localStorage: {
@@ -182,5 +185,28 @@ test('Lumi persists en/uk locales and falls back to en for unsupported locales',
   assert.equal(sandbox.Lumi.getLocale(), 'uk');
   assert.equal(docAttrs.get('lang'), 'uk');
   assert.equal(store.get('lumi.locale'), 'uk');
-  assert.ok(elements.get('navDashboard').textContent === 'Огляд');
+  assert.equal(elements.get('navDashboard').textContent, 'Огляд');
+  assert.equal(elements.get('navStats').textContent, 'Статистика');
+  assert.equal(elements.get('navSettings').textContent, 'Налаштування');
+  assert.equal(elements.get('splash').getAttribute('aria-label'), 'Вітаю');
+  assert.match(sandbox.document.title, /Трекер звичок/);
+});
+
+test('Lumi defaults to light theme and handles splash screen once per visit', () => {
+  const { sandbox, store, docAttrs, elements } = createHarness();
+  store.set('lumi.theme', 'neon-invalid');
+  const listeners = {};
+  elements.get('splash').addEventListener = (ev, fn) => { listeners[ev] = fn; };
+  vm.runInNewContext(appCode, sandbox);
+
+  assert.equal(docAttrs.get('data-theme'), 'light');
+  assert.equal(elements.get('splash').classList.contains('hidden'), false);
+  assert.match(elements.get('splashWord').innerHTML, /W.*e.*l.*c.*o.*m.*e/);
+
+  listeners.click();
+  assert.equal(elements.get('splash').classList.contains('hidden'), true);
+  assert.equal(store.get('lumi.welcomed'), '1');
+
+  sandbox.Lumi.go('stats');
+  assert.equal(elements.get('splash').classList.contains('hidden'), true);
 });

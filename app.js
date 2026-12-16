@@ -13,6 +13,7 @@
 
   const I18N = {
     en: {
+      docTitle: 'Lumi — Habit & Goals Dashboard',
       splash: 'Welcome',
       navDashboard: 'Dashboard',
       navStats: 'Statistics',
@@ -92,6 +93,7 @@
       dateLocale: 'en-US',
     },
     uk: {
+      docTitle: 'Lumi — Трекер звичок і цілей',
       splash: 'Вітаю',
       navDashboard: 'Огляд',
       navStats: 'Статистика',
@@ -260,6 +262,9 @@
 
   function applyStaticLocale() {
     document.documentElement.setAttribute('lang', locale);
+    document.title = t('docTitle');
+    const sp = document.getElementById('splash');
+    if (sp) sp.setAttribute('aria-label', t('splash'));
     const set = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
     set('navDashboard', t('navDashboard'));
     set('navStats', t('navStats'));
@@ -347,7 +352,7 @@
           <div class="habit-meta">${ic('cal')} ${t('dailyMeta')}</div>
           <div class="habit-foot">
             <div class="streak-chip">${ic('flame')} ${st} ${t('daysUnit')}</div>
-            <button class="check-btn ${on?'on':''}" aria-label="${esc(h.name)}" onclick="event.stopPropagation();Lumi.toggle('${id}')">${ic('tick')}</button>
+            <button type="button" class="check-btn ${on?'on':''}" aria-label="${esc(h.name)}" aria-pressed="${on}" onclick="event.stopPropagation();Lumi.toggle('${id}')">${ic('tick')}</button>
           </div>
         </div>`;
       });
@@ -386,7 +391,7 @@
     const col = safeColor(h.color);
     let html = `<button class="back-btn" onclick="Lumi.go('dashboard')">${ic('back')} ${t('back')}</button>`;
     html += `<div class="section"><div class="section-head"><h3><span style="font-size:22px;margin-right:8px">${h.emoji}</span>${esc(h.name)}</h3>
-      <button class="check-btn ${on?'on':''}" style="--hc:${col}" aria-label="${esc(h.name)}" onclick="Lumi.toggle('${esc(h.id)}')">${ic('tick')}</button></div>
+      <button type="button" class="check-btn ${on?'on':''}" style="--hc:${col}" aria-label="${esc(h.name)}" aria-pressed="${on}" onclick="Lumi.toggle('${esc(h.id)}')">${ic('tick')}</button></div>
       <div class="detail-grid">
         <div class="mini-stat"><div class="l">${t('curStreak')}</div><div class="v">${streak(h)} ${t('daysUnit')}</div></div>
         <div class="mini-stat"><div class="l">${t('bestStreak')}</div><div class="v">${bestStreak(h)} ${t('daysUnit')}</div></div>
@@ -470,10 +475,10 @@
       <div class="field"><label for="hName">${t('habitNameLabel')}</label>
         <input id="hName" maxlength="40" placeholder="${t('habitNamePlaceholder')}" value="${h?esc(h.name):''}">
         <div class="err-msg" id="nameErr">${t('nameError')}</div></div>
-      <div class="field"><label>${t('iconLabel')}</label><div class="picker" id="emojiPick">${EMOJIS.map(e=>`<button class="pick ${e===pick.emoji?'sel':''}" data-e="${e}">${e}</button>`).join('')}</div></div>
-      <div class="field"><label>${t('colorLabel')}</label><div class="picker" id="colorPick">${COLORS.map(c=>`<button class="swatch ${c===pick.color?'sel':''}" data-c="${c}" style="background:${c}" aria-label="${c}"></button>`).join('')}</div></div>
-      <div class="modal-foot"><button class="btn-ghost" onclick="Lumi.closeModal()">${t('cancel')}</button><button class="btn-save" onclick="Lumi.saveHabit()">${isEdit?t('save'):t('add')}</button></div>
-      ${isEdit?`<button class="btn-del" onclick="Lumi.deleteHabit()">${t('deleteHabit')}</button>`:''}`;
+      <div class="field"><label>${t('iconLabel')}</label><div class="picker" id="emojiPick">${EMOJIS.map(e=>`<button type="button" class="pick ${e===pick.emoji?'sel':''}" data-e="${e}" aria-label="${e}">${e}</button>`).join('')}</div></div>
+      <div class="field"><label>${t('colorLabel')}</label><div class="picker" id="colorPick">${COLORS.map(c=>`<button type="button" class="swatch ${c===pick.color?'sel':''}" data-c="${c}" style="background:${c}" aria-label="${c}"></button>`).join('')}</div></div>
+      <div class="modal-foot"><button type="button" class="btn-ghost" onclick="Lumi.closeModal()">${t('cancel')}</button><button type="button" class="btn-save" onclick="Lumi.saveHabit()">${isEdit?t('save'):t('add')}</button></div>
+      ${isEdit?`<button type="button" class="btn-del" onclick="Lumi.deleteHabit()">${t('deleteHabit')}</button>`:''}`;
     document.getElementById('overlay').classList.add('show');
     modal.querySelectorAll('#emojiPick .pick').forEach(b=>b.onclick=()=>{pick.emoji=b.dataset.e;modal.querySelectorAll('#emojiPick .pick').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');});
     modal.querySelectorAll('#colorPick .swatch').forEach(b=>b.onclick=()=>{pick.color=b.dataset.c;modal.querySelectorAll('#colorPick .swatch').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');});
@@ -608,7 +613,8 @@
   document.addEventListener('keydown',e=>{ if(e.key==='Escape') Lumi.closeModal(); });
   document.querySelectorAll('.nav-item').forEach(n=>n.onclick=()=>Lumi.go(n.dataset.view));
   window.addEventListener('resize',()=>{const c=document.getElementById('confetti');c.width=innerWidth;c.height=innerHeight;});
-  document.documentElement.setAttribute('data-theme', localStorage.getItem(LS_THEME)||'light');
+  const savedTheme = localStorage.getItem(LS_THEME);
+  document.documentElement.setAttribute('data-theme', savedTheme === 'dark' || savedTheme === 'light' ? savedTheme : 'light');
   updateThemeBtn();
   render();
   initSplash();
