@@ -56,6 +56,7 @@ function createHarness() {
   for (const id of [
     'viewRoot', 'greet', 'subgreet', 'themeBtn', 'addBtn', 'overlay',
     'modal', 'toast', 'toastMsg', 'confetti', 'hName', 'nameErr',
+    'splash', 'splashWord', 'navDashboard', 'navStats', 'navSettings', 'langBtn',
   ]) {
     elements.set(id, makeEl(id));
   }
@@ -69,6 +70,7 @@ function createHarness() {
   const sandbox = {
     window: {},
     document: {
+      title: '',
       documentElement,
       getElementById(id) {
         if (!elements.has(id)) elements.set(id, makeEl(id));
@@ -76,6 +78,7 @@ function createHarness() {
       },
       querySelectorAll: () => [],
       addEventListener() {},
+      removeEventListener() {},
       createElement: tag => makeEl(tag),
     },
     localStorage: {
@@ -126,7 +129,7 @@ test('Lumi seeds defaults, escapes HTML, sanitizes colors, and persists state', 
   vm.runInNewContext(appCode, sandbox);
 
   const initialHtml = elements.get('viewRoot').innerHTML;
-  assert.match(initialHtml, /Пить воду/);
+  assert.match(initialHtml, /Drink water/);
 
   // Adding blank name fails validation cleanly
   elements.get('hName').value = '   ';
@@ -166,5 +169,44 @@ test('Lumi sanitizes invalid CSS color strings loaded from corrupted localStorag
 
   const rendered = elements.get('viewRoot').innerHTML;
   assert.ok(!rendered.includes('background:url(x)'), 'unsafe color injection leaked into style');
-  assert.ok(rendered.includes('--hc:#7c5cff'), 'invalid color should fall back to default accent');
+  assert.ok(rendered.includes('--hc:#3f3f46'), 'invalid color should fall back to default accent');
+});
+
+test('Lumi persists en/uk locales and falls back to en for unsupported locales', () => {
+  const { sandbox, store, docAttrs, elements } = createHarness();
+  store.set('lumi.locale', 'ru');
+  vm.runInNewContext(appCode, sandbox);
+
+  assert.equal(sandbox.Lumi.getLocale(), 'en');
+  assert.equal(docAttrs.get('lang'), 'en');
+  assert.equal(store.get('lumi.locale'), 'en');
+
+  sandbox.Lumi.setLocale('uk');
+  assert.equal(sandbox.Lumi.getLocale(), 'uk');
+  assert.equal(docAttrs.get('lang'), 'uk');
+  assert.equal(store.get('lumi.locale'), 'uk');
+  assert.equal(elements.get('navDashboard').textContent, 'Огляд');
+  assert.equal(elements.get('navStats').textContent, 'Статистика');
+  assert.equal(elements.get('navSettings').textContent, 'Налаштування');
+  assert.equal(elements.get('splash').getAttribute('aria-label'), 'Вітаю');
+  assert.match(sandbox.document.title, /Трекер звичок/);
+});
+
+test('Lumi defaults to light theme and handles splash screen once per visit', () => {
+  const { sandbox, store, docAttrs, elements } = createHarness();
+  store.set('lumi.theme', 'neon-invalid');
+  const listeners = {};
+  elements.get('splash').addEventListener = (ev, fn) => { listeners[ev] = fn; };
+  vm.runInNewContext(appCode, sandbox);
+
+  assert.equal(docAttrs.get('data-theme'), 'light');
+  assert.equal(elements.get('splash').classList.contains('hidden'), false);
+  assert.match(elements.get('splashWord').innerHTML, /W.*e.*l.*c.*o.*m.*e/);
+
+  listeners.click();
+  assert.equal(elements.get('splash').classList.contains('hidden'), true);
+  assert.equal(store.get('lumi.welcomed'), '1');
+
+  sandbox.Lumi.go('stats');
+  assert.equal(elements.get('splash').classList.contains('hidden'), true);
 });
